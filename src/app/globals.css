@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --font-sans: var(--font-dongle), sans-serif;
+  --font-dongle: var(--font-dongle), sans-serif;
+  --font-caveat: var(--font-caveat), cursive;
+}
+
+:root {
+  /* Light blue palette */
+  --background: #eff8ff;
+  --foreground: #082f49;
+  --primary: #0369a1;
+  --secondary: #7dd3fc;
+}
+
+.dark {
+  /* Dark blue palette: deep ink surfaces with brighter sky accents */
+  --background: #071a2b;
+  --foreground: #dbeafe;
+  --primary: #38bdf8;
+  --secondary: #1e40af;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
