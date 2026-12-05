@@ -1,10 +1,2 @@
 allowBuilds:
-  '@parcel/watcher': false
-  '@swc/core': false
-  unrs-resolver: false
-minimumReleaseAgeExclude:
-  - icu-minify@4.14.1
-  - lucide-react@1.35.0
-  - next-intl-swc-plugin-extractor@4.14.1
-  - next-intl@4.14.1
-  - use-intl@4.14.1
+  '@tailwindcss/oxide': set this to true or false
