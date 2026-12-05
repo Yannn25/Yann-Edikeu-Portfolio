@@ -1,36 +1,186 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&family=Dongle:wght@300;400;700&display=swap");
-@import "tailwindcss";
+﻿@import "tailwindcss";
+@import "./fonts.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-primary: var(--primary);
-  --color-secondary: var(--secondary);
-  --font-sans: "Segoe UI", sans-serif;
-  --font-dongle: "Dongle", "Segoe UI", sans-serif;
-  --font-caveat: "Caveat", "Segoe UI", cursive;
-}
-
 :root {
-  /* Light blue palette */
-  --background: #eff8ff;
-  --foreground: #082f49;
-  --primary: #0369a1;
-  --secondary: #7dd3fc;
+  --bg: #edf3fc;
+  --surface: #f6f9ff;
+  --surface-2: #dfe9f8;
+  --line: #c3d4ec;
+  --ink: #0b1c3a;
+  --ink-muted: #40598a;
+  --accent: #1c56c9;
+  --accent-strong: #123c94;
+  --accent-soft: #cddcf5;
+
+  --fs-xs: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  --fs-sm: clamp(1.1rem, 1rem + 0.3vw, 1.25rem);
+  --fs-base: clamp(1.3rem, 1.2rem + 0.3vw, 1.45rem);
+  --fs-lg: clamp(1.6rem, 1.4rem + 0.8vw, 2rem);
+  --fs-xl: clamp(2.1rem, 1.7rem + 1.6vw, 3rem);
+  --fs-2xl: clamp(2.9rem, 1.9rem + 3.4vw, 4.9rem);
+  --fs-hero: clamp(4.2rem, 1.5rem + 9vw, 9.5rem);
 }
 
 .dark {
-  /* Dark blue palette: deep ink surfaces with brighter sky accents */
-  --background: #071a2b;
-  --foreground: #dbeafe;
-  --primary: #38bdf8;
-  --secondary: #1e40af;
+  --bg: #050c1c;
+  --surface: #0a1530;
+  --surface-2: #101f42;
+  --line: #1d3260;
+  --ink: #dbe7fb;
+  --ink-muted: #92abd8;
+  --accent: #6ba3ff;
+  --accent-strong: #a5c7ff;
+  --accent-soft: #142a55;
 }
 
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  transition: background-color 0.3s ease, color 0.3s ease;
+@theme {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: "Dongle", "Dongle Fallback", ui-rounded, system-ui, sans-serif;
+  --font-display: "Dongle", "Dongle Fallback", ui-rounded, system-ui, sans-serif;
+  --font-hand: "Caveat", "Caveat Fallback", ui-rounded, system-ui, sans-serif;
+
+  --container-content: 72rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    line-height: 1.3;
+    -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 0.32s ease,
+      color 0.32s ease;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .rule {
+    height: 1px;
+    background: var(--line);
+  }
+
+  .project-card {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    transition:
+      border-color 0.24s ease,
+      background-color 0.24s ease;
+  }
+
+  .project-card:focus-within,
+  .project-card:hover {
+    border-color: var(--accent);
+  }
+
+  .hp-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 16px;
+    z-index: 200;
+    padding: 10px 18px;
+    border-radius: 9999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 1.4rem;
+    line-height: 1;
+    transition: top 0.2s ease;
+  }
+
+  .skip-link:focus-visible {
+    top: 14px;
+  }
+}
+
+/* Custom cursor: enabled from JS only on precise pointers without reduced motion. */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor * {
+    cursor: none;
+  }
+
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select,
+  html.has-custom-cursor [contenteditable="true"] {
+    cursor: auto;
+  }
+}
+
+.contact-dialog-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.contact-dialog-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.contact-dialog-scroll::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 14px;
+}
+
+.contact-dialog-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: var(--line);
+  background-clip: padding-box;
+}
+
+.contact-dialog-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+  background-clip: padding-box;
 }

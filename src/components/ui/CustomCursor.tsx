@@ -1,60 +1,101 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
 
 export function CustomCursor() {
-  const [isVisible, setIsVisible] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [pressed, setPressed] = useState(false);
+
+  const x = useMotionValue(-80);
+  const y = useMotionValue(-80);
+  const ringX = useSpring(x, { stiffness: 380, damping: 30, mass: 0.35 });
+  const ringY = useSpring(y, { stiffness: 380, damping: 30, mass: 0.35 });
 
   useEffect(() => {
-    // Check if device supports hover and prefers-reduced-motion is not active
-    const hasHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const finePointer = window.matchMedia("(pointer: fine)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointer.matches || reduce.matches) return;
 
-    if (!hasHover || prefersReducedMotion) {
-      return;
-    }
+    setEnabled(true);
+    document.documentElement.classList.add("has-custom-cursor");
 
-    setIsVisible(true);
+    const interactiveSelector =
+      "a, button, [role='button'], input, textarea, select, label[for], [data-cursor='hover']";
 
-    let mouseX = 0;
-    let mouseY = 0;
-    let cursorX = 0;
-    let cursorY = 0;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
 
-    const onMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
+      x.set(event.clientX);
+      y.set(event.clientY);
+      setVisible(true);
+      const target = event.target;
+      setHovering(
+        target instanceof Element
+          ? Boolean(target.closest(interactiveSelector))
+          : false,
+      );
     };
 
-    const updateCursor = () => {
-      if (cursorRef.current) {
-        // Smooth follow
-        cursorX += (mouseX - cursorX) * 0.15;
-        cursorY += (mouseY - cursorY) * 0.15;
-        cursorRef.current.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-      }
-      requestAnimationFrame(updateCursor);
+    const onLeave = () => setVisible(false);
+    const onEnter = () => setVisible(true);
+    const onDown = () => setPressed(true);
+    const onUp = () => setPressed(false);
+    const onBlur = () => {
+      setVisible(false);
+      setPressed(false);
     };
 
-    window.addEventListener("mousemove", onMouseMove);
-    const animationFrameId = requestAnimationFrame(updateCursor);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    document.documentElement.addEventListener("pointerenter", onEnter);
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
+    window.addEventListener("blur", onBlur);
 
     return () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      document.documentElement.classList.remove("has-custom-cursor");
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+      document.documentElement.removeEventListener("pointerenter", onEnter);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      window.removeEventListener("blur", onBlur);
     };
-  }, []);
+  }, [x, y]);
 
-  if (!isVisible) return null;
+  if (!enabled) return null;
 
   return (
-    <div
-      ref={cursorRef}
-      className="fixed top-0 left-0 w-6 h-6 border-2 border-primary rounded-full pointer-events-none z-[9999] transition-colors mix-blend-difference"
-      style={{
-        willChange: "transform",
-      }}
-    />
+    <>
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[250]"
+        style={{ x: ringX, y: ringY }}
+      >
+        <motion.span
+          className="block -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent"
+          animate={{
+            width: hovering ? 36 : 22,
+            height: hovering ? 36 : 22,
+            opacity: visible ? (hovering ? 0.95 : 0.55) : 0,
+            scale: pressed ? 0.82 : 1,
+          }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+        />
+      </motion.div>
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[251]"
+        style={{ x, y }}
+      >
+        <span className="block h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" />
+      </motion.div>
+    </>
   );
 }

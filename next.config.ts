@@ -1,10 +1,18 @@
 import type { NextConfig } from "next";
-import createNextIntlPlugin from 'next-intl/plugin';
-
-const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  reactStrictMode: true,
+  trailingSlash: true,
+  images: {
+    unoptimized: true,
+  },
+  async redirects() {
+    return [
+      { source: "/projects/centre-medical/", destination: "/projects/centre-medical-de-yehoshoua/", permanent: true },
+      { source: "/projects/calendly-template/", destination: "/projects/nextjs-calendly-landing-template/", permanent: true },
+      { source: "/projects/synced-lyrics/", destination: "/projects/", permanent: true },
+    ];
+  },
 };
 
-export default withNextIntl(nextConfig);
+export default nextConfig;

@@ -1,118 +1,161 @@
-import { getAllProjects } from "@/data/projects";
-import { notFound } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Code } from "lucide-react";
+import { notFound } from "next/navigation";
+import { ArrowLeft, ArrowRight } from "@/components/ui/Icons";
+import { ProjectThumb } from "@/components/projects/ProjectThumb";
+import { Reveal } from "@/components/ui/Reveal";
+import {
+  featuredProjects,
+  getNextProject,
+  getProject,
+  projectIndex,
+  projectTechnologies,
+} from "@/data/projects";
+import { getLang } from "@/i18n/server";
+import { uiFor } from "@/i18n/ui";
+import { messages } from "@/i18n/messages";
 
-export async function generateStaticParams() {
-  const projects = getAllProjects();
-  return projects.map((p) => ({
-    slug: p.slug,
-  }));
+type Params = { params: Promise<{ slug: string }> };
+
+export function generateStaticParams() {
+  return featuredProjects.map((project) => ({ slug: project.slug }));
 }
 
-export default async function ProjectDetailPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const resolvedParams = await params;
-  const project = getAllProjects().find((p) => p.slug === resolvedParams.slug);
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProject(slug);
+  const lang = await getLang();
+  if (!project) return { title: "404" };
+  return {
+    title: project.name,
+    description: project.description[lang],
+  };
+}
 
-  if (!project) {
-    notFound();
-  }
+export default async function ProjectPage({ params }: Params) {
+  const { slug } = await params;
+  const project = getProject(slug);
+  if (!project) notFound();
 
-  const locale = (await getLocale()) as "fr" | "en";
-  const t = await getTranslations("ProjectDetail");
+  const lang = await getLang();
+  const t = messages[lang];
+  const copy = uiFor(lang);
+  const next = getNextProject(slug);
+  const text = project.description[lang];
+  const technologies = projectTechnologies(project);
+  const position = projectIndex(slug) + 1;
+  const primaryHref = project.liveUrl ?? project.repository;
 
   return (
-    <div className="min-h-screen pt-8 pb-16 px-4 md:px-8 max-w-4xl mx-auto flex flex-col gap-12">
-      <Link 
-        href="/projects"
-        className="inline-flex items-center gap-2 text-foreground/60 hover:text-primary transition-colors w-fit font-medium"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        {t('backToProjects')}
-      </Link>
+    <article className="mx-auto max-w-content px-5 py-14 sm:px-8 md:py-20">
+      <Reveal>
+        <Link
+          href="/projects/"
+          className="inline-flex items-center gap-2 font-display text-xl leading-none text-ink-muted transition-colors hover:text-accent"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          {t.projectDetail.back}
+        </Link>
 
-      <header className="flex flex-col gap-6">
-        <h1 className="text-5xl md:text-7xl font-bold font-dongle leading-none">
-          {project.title}
-        </h1>
-        <p className="text-2xl font-caveat text-primary">
-          {project.shortDescription[locale]}
+        <p className="mt-8 font-hand text-xl text-accent">
+          {String(position).padStart(2, "0")} — {project.year}
         </p>
-      </header>
+        <h1
+          className="mt-1 max-w-3xl font-display font-bold leading-[0.85] text-ink"
+          style={{ fontSize: "var(--fs-hero)" }}
+        >
+          {project.name}
+        </h1>
+        {text ? (
+          <p className="mt-4 max-w-2xl text-ink-muted" style={{ fontSize: "var(--fs-lg)" }}>
+            {text}
+          </p>
+        ) : null}
+      </Reveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div className="md:col-span-2 flex flex-col gap-8">
-          <section className="prose prose-lg dark:prose-invert">
-            <p className="text-lg leading-relaxed text-foreground/80">
-              {project.description[locale]}
-            </p>
-          </section>
-
-          {(project.context || project.metrics) && (
-            <div className="flex flex-col gap-4 p-6 bg-secondary/5 rounded-xl border border-border">
-              {project.context && (
-                <div>
-                  <h3 className="text-xl font-dongle font-bold mb-1 text-foreground/60 uppercase tracking-wider">{t('context')}</h3>
-                  <p>{project.context[locale]}</p>
-                </div>
-              )}
-              {project.metrics && (
-                <div>
-                  <h3 className="text-xl font-dongle font-bold mb-1 text-foreground/60 uppercase tracking-wider">{t('metrics')}</h3>
-                  <p>{project.metrics[locale]}</p>
-                </div>
-              )}
-            </div>
-          )}
+      <Reveal delay={0.06}>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {technologies.map((tech) => (
+            <span key={tech} className="rounded-full border border-line bg-surface px-3 py-1 text-sm text-ink">
+              {tech}
+            </span>
+          ))}
         </div>
+      </Reveal>
 
-        <aside className="flex flex-col gap-8">
+      <Reveal delay={0.1}>
+        <div className="mt-8 aspect-[16/9] overflow-hidden rounded-xl border border-line bg-surface">
+          <ProjectThumb project={project} name={project.name} />
+        </div>
+      </Reveal>
+
+      {project.context || project.metric ? (
+        <Reveal delay={0.12}>
+          <dl className="mt-8 grid gap-x-10 gap-y-5 rounded-xl border border-line bg-surface p-6 sm:grid-cols-2">
+            {project.context ? (
+              <div>
+                <dt className="font-hand text-lg text-accent">{t.projectDetail.context}</dt>
+                <dd className="mt-1 text-ink">{project.context[lang]}</dd>
+              </div>
+            ) : null}
+            {project.metric ? (
+              <div>
+                <dt className="font-hand text-lg text-accent">{t.projectDetail.metric}</dt>
+                <dd className="mt-1 text-ink">{project.metric[lang]}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </Reveal>
+      ) : null}
+
+      <Reveal delay={0.14}>
+        <dl className="mt-6 grid gap-4 rounded-xl border border-line bg-surface p-6 sm:grid-cols-3">
           <div>
-            <h3 className="text-2xl font-bold font-dongle mb-4 border-b border-border pb-2">
-              {t('tags')}
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {project.tags.map(tag => (
-                <span key={tag} className="text-sm px-3 py-1.5 bg-primary/10 text-primary rounded-full font-medium">
-                  {tag}
-                </span>
-              ))}
-            </div>
+            <dt className="font-hand text-lg text-accent">{copy.year}</dt>
+            <dd className="mt-1 text-ink">{project.year}</dd>
           </div>
-
-          {(project.link || project.github) && (
-            <div className="flex flex-col gap-3">
-              {project.link && (
-                <a 
-                  href={project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 px-6 py-3 bg-primary text-primary-foreground rounded-lg font-medium hover:bg-primary/90 transition-colors"
-                >
-                  {t('visitProject')}
-                  <ArrowUpRight className="w-4 h-4" />
-                </a>
-              )}
-              {project.github && (
-                <a 
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 px-6 py-3 border border-border hover:bg-secondary/10 rounded-lg font-medium transition-colors"
-                >
-                  <Code className="w-4 h-4" />
-                  {t('viewGithub')}
-                </a>
-              )}
+          <div>
+            <dt className="font-hand text-lg text-accent">{copy.repository}</dt>
+            <dd className="mt-1 text-ink">
+              {project.repositoryVisibility === "private" ? t.projectsPage.noLink : "GitHub"}
+            </dd>
+          </div>
+          {project.license ? (
+            <div>
+              <dt className="font-hand text-lg text-accent">{copy.license}</dt>
+              <dd className="mt-1 text-ink">{project.license}</dd>
             </div>
-          )}
-        </aside>
-      </div>
-    </div>
+          ) : null}
+        </dl>
+
+        {primaryHref ? (
+          <a
+            href={primaryHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-8 inline-flex items-center gap-3 rounded-full bg-accent px-7 py-2.5 font-display text-2xl leading-none text-bg transition-colors hover:bg-accent-strong"
+          >
+            {project.liveUrl ? copy.visitSite : copy.viewRepository}
+            <ArrowRight className="h-5 w-5" />
+          </a>
+        ) : null}
+      </Reveal>
+
+      {next ? (
+        <Reveal delay={0.1}>
+          <div className="mt-14 border-t border-line pt-8">
+            <p className="font-hand text-xl text-accent">{t.projectDetail.next}</p>
+            <Link
+              href={`/projects/${next.slug}/`}
+              className="group mt-2 inline-flex items-center gap-3 font-display font-bold leading-none text-ink transition-colors hover:text-accent"
+              style={{ fontSize: "var(--fs-2xl)" }}
+            >
+              {next.name}
+              <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1.5" />
+            </Link>
+          </div>
+        </Reveal>
+      ) : null}
+    </article>
   );
 }

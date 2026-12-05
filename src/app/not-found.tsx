@@ -1,25 +1,33 @@
-import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+﻿import Link from "next/link";
+import { BoatScene } from "@/components/ui/Icons";
+import { getDict } from "@/i18n/server";
 
-export default function NotFound() {
-  const t = useTranslations('NotFound');
+export default async function NotFound() {
+  const t = await getDict();
 
   return (
-    <div className="container mx-auto px-4 py-32 min-h-[70vh] flex flex-col items-center justify-center text-center">
-      <h1 className="text-9xl font-dongle text-blue-600 dark:text-blue-400 mb-4">
-        404
-      </h1>
-      <h2 className="text-4xl font-dongle mb-6">
-        {t('title')}
-      </h2>
-      <p className="text-xl text-slate-600 dark:text-slate-300 max-w-md mx-auto mb-10">
-        {t('description')}
-      </p>
-      <Link
-        href="/"
-        className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-md font-medium transition-colors"
+    <div className="mx-auto flex min-h-[70vh] max-w-content flex-col items-center justify-center px-5 py-20 text-center sm:px-8">
+      <p className="font-hand text-xl text-ink-muted">{t.notFound.eyebrow}</p>
+      <p
+        className="mt-2 font-display font-bold leading-none text-accent"
+        style={{ fontSize: "calc(var(--fs-hero) * 1.3)" }}
+        aria-hidden="true"
       >
-        {t('backHome')}
+        404
+      </p>
+      <BoatScene className="h-32 w-52 text-accent sm:h-40 sm:w-64" />
+      <h1
+        className="mt-6 font-display font-bold leading-[0.9] text-ink"
+        style={{ fontSize: "var(--fs-2xl)" }}
+      >
+        {t.notFound.title}
+      </h1>
+      <p className="mt-3 max-w-md text-ink-muted">{t.notFound.body}</p>
+      <Link
+        className="mt-8 rounded-full bg-accent px-8 py-3 font-display text-2xl leading-none text-bg transition-colors hover:bg-accent-strong"
+        href="/"
+      >
+        {t.notFound.cta}
       </Link>
     </div>
   );

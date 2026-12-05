@@ -1,52 +1,106 @@
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import Link from 'next/link';
+"use client";
+
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { useI18n } from "@/i18n/I18nProvider";
+import { HeroBoat } from "@/components/home/HeroBoat";
+import { ContactButton } from "@/components/contact/ContactDialog";
+
+const ease = [0.16, 1, 0.3, 1] as const;
 
 export function Hero() {
-  const t = useTranslations('Home');
+  const { t } = useI18n();
+  const reduce = useReducedMotion();
+  const words = t.hero.tagline.split(" ");
 
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background">
-      {/* Background illustration */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center opacity-40 mix-blend-luminosity">
-        <div className="relative w-full h-full max-w-4xl max-h-[80vh]">
-          <Image
-            src="/images/hero-illustration.jpg"
-            alt="Hero illustration"
-            fill
-            className="object-contain sm:object-cover [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_100%)]"
-            priority
-          />
-        </div>
-        <div className="absolute inset-0 bg-background/60" />
+    <section className="relative mx-auto grid max-w-content items-center gap-10 px-5 pb-20 pt-14 sm:px-8 md:min-h-[88vh] md:grid-cols-[1.1fr_1fr] md:gap-14 md:pt-6">
+      <div>
+        <motion.p
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="font-hand text-xl text-ink-muted"
+        >
+          {t.hero.fields.join(" · ")}
+        </motion.p>
+
+        <h1
+          className="mt-2 font-display font-bold leading-[0.82] text-ink"
+          style={{ fontSize: "var(--fs-hero)" }}
+        >
+          <motion.span
+            className="block"
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease }}
+          >
+            {t.hero.name}
+          </motion.span>
+        </h1>
+
+        <p
+          className="mt-3 font-display font-light leading-[0.95] text-accent"
+          style={{ fontSize: "var(--fs-2xl)" }}
+          aria-label={t.hero.tagline}
+        >
+          {words.map((word, index) => (
+            <motion.span
+              key={`${word}-${index}`}
+              aria-hidden="true"
+              className="inline-block whitespace-pre"
+              initial={reduce ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 0.7,
+                delay: 0.25 + index * 0.08,
+                ease,
+              }}
+            >
+              {word}
+              {index < words.length - 1 ? " " : ""}
+            </motion.span>
+          ))}
+        </p>
+
+        <motion.p
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.7, ease }}
+          className="mt-6 max-w-lg text-ink-muted"
+        >
+          {t.hero.intro}
+        </motion.p>
+
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.85, ease }}
+          className="mt-8 flex flex-wrap items-center gap-4"
+        >
+          <Link
+            href="/projects/"
+            className="rounded-full bg-accent px-7 py-2.5 font-display text-2xl leading-none text-bg transition-colors hover:bg-accent-strong"
+          >
+            {t.hero.ctaProjects}
+          </Link>
+          <ContactButton className="rounded-full border border-line px-7 py-2.5 font-display text-2xl leading-none text-ink transition-colors hover:border-accent hover:text-accent">
+            {t.hero.ctaContact}
+          </ContactButton>
+          <span className="font-hand text-lg text-ink-muted">
+            {t.hero.location}
+          </span>
+        </motion.div>
       </div>
 
-      <div className="relative z-10 container mx-auto px-6 text-center">
-        <h1 className="text-6xl md:text-8xl font-dongle font-bold mb-4 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-          Yann Edikeu
-        </h1>
-        <h2 className="text-3xl md:text-5xl font-caveat mb-6 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150 fill-mode-both">
-          {t('heroRole')}
-        </h2>
-        <p className="text-lg md:text-2xl font-dongle max-w-2xl mx-auto mb-10 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300 fill-mode-both opacity-80">
-          {t('heroIntro')}
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-500 fill-mode-both">
-          <Link 
-            href="/projects" 
-            className="px-8 py-3 rounded-full bg-foreground text-background font-dongle text-2xl hover:scale-105 transition-transform"
-          >
-            {t('heroCtaProjects')}
-          </Link>
-          <Link 
-            href="/contact" 
-            className="px-8 py-3 rounded-full border border-foreground font-dongle text-2xl hover:bg-foreground/10 transition-colors"
-          >
-            {t('heroCtaContact')}
-          </Link>
-        </div>
-      </div>
+      <motion.div
+        initial={reduce ? false : { opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.9, delay: 0.3, ease }}
+        className="relative"
+      >
+        <HeroBoat />
+      </motion.div>
     </section>
   );
 }
