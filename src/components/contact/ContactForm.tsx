@@ -1,25 +1,113 @@
 ﻿"use client";
 
-import { useActionState, useEffect, useRef } from "react";
-import { submitContact, type ContactState } from "@/actions/contact";
+import { useState, type FormEvent } from "react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { siteLinks } from "@/data/projects";
 
-const initialState: ContactState = { status: "idle" };
+type ContactError =
+  | "invalid_name"
+  | "invalid_email"
+  | "invalid_message"
+  | "configuration_error"
+  | "api_error"
+  | "network_error";
+
+type ContactState =
+  | { status: "idle" }
+  | { status: "success" }
+  | { status: "error"; error: ContactError };
+
+type Web3FormsResponse = {
+  success?: boolean;
+  message?: string;
+  body?: { message?: string };
+};
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const WEB3FORMS_URL = "https://api.web3forms.com/submit";
 
 export function ContactForm() {
   const { t } = useI18n();
-  const [state, formAction, pending] = useActionState(
-    submitContact,
-    initialState,
-  );
-  const formRef = useRef<HTMLFormElement>(null);
+  const [state, setState] = useState<ContactState>({ status: "idle" });
+  const [pending, setPending] = useState(false);
 
-  useEffect(() => {
-    if (state.status === "success") {
-      formRef.current?.reset();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending) return;
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const message = String(formData.get("message") ?? "").trim();
+    const honeypot = String(formData.get("company") ?? "").trim();
+
+    if (honeypot) {
+      setState({ status: "success" });
+      form.reset();
+      return;
     }
-  }, [state.status]);
+
+    const error: ContactError | null =
+      name.length < 2
+        ? "invalid_name"
+        : !EMAIL_PATTERN.test(email)
+          ? "invalid_email"
+          : message.length < 10
+            ? "invalid_message"
+            : null;
+
+    if (error) {
+      setState({ status: "error", error });
+      return;
+    }
+
+    const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY;
+    if (!accessKey) {
+      setState({ status: "error", error: "configuration_error" });
+      return;
+    }
+
+    setPending(true);
+    setState({ status: "idle" });
+
+    try {
+      const response = await fetch(WEB3FORMS_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          name,
+          email,
+          message,
+          subject: `Portfolio — message de ${name}`,
+        }),
+      });
+
+      let data: Web3FormsResponse;
+      try {
+        data = (await response.json()) as Web3FormsResponse;
+      } catch {
+        setState({ status: "error", error: "api_error" });
+        return;
+      }
+
+      if (response.ok && data.success) {
+        setState({ status: "success" });
+        form.reset();
+        return;
+      }
+
+      setState({ status: "error", error: "api_error" });
+    } catch {
+      setState({ status: "error", error: "network_error" });
+    } finally {
+      setPending(false);
+    }
+  };
 
   const errorMessage =
     state.status === "error"
@@ -33,7 +121,11 @@ export function ContactForm() {
       : null;
 
   return (
-    <form ref={formRef} action={formAction} className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="grid gap-x-4 gap-y-4 sm:grid-cols-2"
+    >
       <div>
         <label
           htmlFor="name"

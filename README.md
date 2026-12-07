@@ -10,7 +10,7 @@ Portfolio personnel bilingue (FR/EN) de Yann Edikeu, construit comme une vérita
 - **next-themes** pour les thèmes clair / sombre
 - **three.js + @react-three/fiber** pour la couronne 3D (chargeur et page À propos)
 - Polices **Dongle** et **Caveat** auto-hébergées dans `public/fonts`
-- Formulaire de contact via **Server Action** + [Web3Forms](https://web3forms.com)
+- Formulaire de contact côté navigateur via [Web3Forms](https://web3forms.com)
 
 ## Démarrage
 
@@ -18,11 +18,14 @@ Prérequis : **Node.js ≥ 18.18**.
 
 ```bash
 npm install        # ou : pnpm install
-cp .env.local .env.local   # renseigner WEB3FORMS_ACCESS_KEY
+cp .env.example .env.local # renseigner NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY
 npm run dev
 ```
 
 Le site est disponible sur [http://localhost:3000](http://localhost:3000).
+La clé Web3Forms est publique et est intégrée au JavaScript du navigateur. Ajoutez
+`http://localhost:3000` aux domaines autorisés dans Web3Forms si une restriction
+d’origine est activée.
 
 ### Scripts
 
@@ -48,7 +51,6 @@ src/
     not-found.tsx
     globals.css           # Tokens du design system
     fonts.css             # @font-face auto-hébergés
-  actions/contact.ts      # Server Action du formulaire
   components/
     3d/                   # Couronne R3F, canvas, loader et fallback
     layout/               # Header (barque animée), footer, loader
@@ -90,7 +92,11 @@ La couronne d’épines et de laurier apparaît dans le **chargeur** et sur la p
 
 ## Formulaire de contact
 
-`src/actions/contact.ts` valide les champs puis envoie la demande à l’API Web3Forms. Sans clé `WEB3FORMS_ACCESS_KEY`, le formulaire affiche une erreur et propose l’adresse e-mail directe.
+`src/components/contact/ContactForm.tsx` valide les champs puis envoie directement
+la demande à l’API Web3Forms depuis le navigateur. Les journaux de diagnostic
+n’incluent ni les coordonnées ni le contenu du message. Sans
+`NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY`, le formulaire affiche une erreur et propose
+l’adresse e-mail directe.
 
 ## Remarques
 
@@ -100,4 +106,6 @@ La couronne d’épines et de laurier apparaît dans le **chargeur** et sur la p
 
 ## Déploiement
 
-Le projet se déploie sur Vercel (ou tout hôte Node.js) : `npm run build` puis `npm run start`. Ajouter `WEB3FORMS_ACCESS_KEY` et `NEXT_PUBLIC_SITE_URL` dans les variables d’environnement.
+Le projet se déploie sur Vercel (ou tout hôte Node.js) : `npm run build` puis
+`npm run start`. Ajouter `NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY` et
+`NEXT_PUBLIC_SITE_URL` aux variables d’environnement de Vercel, puis redéployer.

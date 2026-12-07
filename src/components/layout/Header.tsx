@@ -113,7 +113,7 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-bg/85 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b border-line bg-bg/95 backdrop-blur-none md:bg-bg/85 md:backdrop-blur-md">
       <nav
         className="mx-auto flex h-16 max-w-content items-center justify-between px-5 sm:px-8"
         aria-label={copy.mainNav}
@@ -204,17 +204,20 @@ export function Header() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 border-t border-line bg-bg px-5 pb-10 pt-6 md:hidden"
+            className="fixed inset-x-0 bottom-0 top-16 z-[60] isolate overflow-y-auto border-t border-line bg-bg px-5 pb-10 pt-6 shadow-[0_24px_48px_-24px_rgba(5,20,60,0.35)] backdrop-blur-none md:hidden"
           >
-            <ul className="flex flex-col gap-1">
+            <ul className="mx-auto flex max-w-content flex-col gap-2">
               {navItems.map((item) => {
                 const active = current === normalize(item.href);
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className={`block border-b border-line/60 py-3 font-display text-3xl leading-none ${
-                        active ? "text-accent" : "text-ink"
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-14 items-center rounded-lg border px-4 py-3 font-display text-3xl leading-none transition-colors focus-visible:outline-offset-2 ${
+                        active
+                          ? "border-accent bg-accent-soft text-accent"
+                          : "border-line bg-surface text-ink hover:border-accent hover:text-accent"
                       }`}
                     >
                       {t.nav[item.key]}
