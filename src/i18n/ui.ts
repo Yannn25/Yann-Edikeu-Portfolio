@@ -42,7 +42,7 @@ export const ui = {
     footerLocation: "Paris, Parisian Crown",
     footerTime: "Local time",
     crownLabel: "Crown",
-    crownInteraction: "Three quick clicks or press and hold for 7 seconds",
+    crownInteraction: "X clicks...",
     crownClose: "Close",
     verse:
       "I am coming soon. Hold fast to what you have, so that no one may take your crown.",

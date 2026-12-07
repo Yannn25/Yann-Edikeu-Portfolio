@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: lang === "fr" ? "fr_FR" : "en_US",
       alternateLocale: lang === "fr" ? "en_US" : "fr_FR",
       type: "website",
-      images: ["/images/hero-night-sea.jpg"],
+      images: ["/images/image_barque.webp"],
     },
     twitter: {
       card: "summary_large_image",
